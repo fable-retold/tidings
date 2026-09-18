@@ -1,0 +1,19 @@
+{
+	"Hash":"concurrentassets",
+
+	"Name": "Concurrent Assets Test Report",
+	"Description":"Collects a batch of assets from a local test server, to exercise asset download concurrency.",
+
+	"Summary": "This is the concurrent assets report for <%= Datum.Name %>",
+
+	"Renderers":
+	{
+		"html":
+		{
+			"Templates":
+				[
+					{"File":"index.html"}
+				]
+		}
+	}
+}

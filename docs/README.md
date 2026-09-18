@@ -104,6 +104,7 @@ const libFable = require('fable').new(
 | `Tidings.ReportOutputFolder` | string | `../../stage/` | Root folder for rendered report output |
 | `Tidings.GlobalAssetFolder` | string | `../../global/` | Shared assets available to all reports |
 | `Tidings.TidingsServerAddress` | string | `http://localhost:{port}` | Base URL for API-based rasterizers |
+| `Tidings.AssetDownload.Concurrency` | integer | `1` | How many assets download at once. Above 1, entries that write the same file are collapsed to the last one |
 | `TidingsReportRoot` | string | `/1.0/Report` | REST API route prefix |
 | `TidingsDebug` | boolean | `false` | Break on template errors with `debugger` |
 

@@ -1,6 +1,6 @@
 {
     "name": "tidings",
-    "version": "1.0.40",
+    "version": "1.0.41",
     "description": "Reporting scaffolding and pattern.",
     "main": "source/Tidings.js",
     "scripts": {

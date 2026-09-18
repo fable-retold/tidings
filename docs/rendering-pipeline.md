@@ -38,7 +38,7 @@ The input data is written to `Datum.json` in the report root folder. This gives 
 
 ### 5. Load Report Definition
 
-The `report_definition.json` file is loaded from the report type folder. If no definition file is found, Tidings falls back to a default definition. The definition specifies templates, assets to collect, and rasterization steps.
+The `report_definition.json` file is loaded from the report type folder. If no definition file is found, the render stops with an error, and `ReportSync` answers `ErrorCode: "DefinitionNotFound"`. The definition specifies templates, assets to collect, and rasterization steps.
 
 ```json
 {
@@ -95,7 +95,7 @@ module.exports =
 
 ### 9. Collect Assets
 
-All entries in `Manifest.AssetCollectionList` are downloaded one at a time (serial queue). Each asset is saved to the Assets folder. Download timing and file size are recorded in the manifest.
+All entries in `Manifest.AssetCollectionList` are downloaded one at a time by default; set `Tidings.AssetDownload.Concurrency` to download several at once. With concurrency above 1, entries that write the same file are collapsed to the last one, which is the file a serial run leaves. Each asset is saved to the Assets folder. Download timing and file size are recorded in the manifest.
 
 ### 10. Calculate Hook
 

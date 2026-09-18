@@ -4,6 +4,24 @@
 * @author <steven@velozo.com>
 */
 
+// Default for fable settings.Tidings.AssetDownload.Concurrency: one asset at a time.
+const ASSET_DOWNLOAD_CONCURRENCY_DEFAULT = 1;
+
+/**
+* Collapse asset entries that write the same stage file, keeping the last one (the file a serial run leaves).
+*
+* @param {Array<Object>} pAssetList - Manifest AssetCollectionList entries ({ URL, File, Path, ... }).
+* @return {Array<Object>} The entries, one per stage file, in their original order.
+*/
+const dedupeAssetsByStageFile = (pAssetList) =>
+{
+	// downloadAsset defaults a missing Path to 'Asset'
+	const tmpStageFileKey = (pAsset) => `${(pAsset && pAsset.Path) || 'Asset'}/${pAsset && pAsset.File}`;
+	const tmpLastIndexByKey = new Map();
+	pAssetList.forEach((pAsset, pIndex) => tmpLastIndexByKey.set(tmpStageFileKey(pAsset), pIndex));
+	return pAssetList.filter((pAsset, pIndex) => tmpLastIndexByKey.get(tmpStageFileKey(pAsset)) === pIndex);
+};
+
 /**
 * Tidings Report Rendering Behavior
 *
@@ -290,12 +308,27 @@ module.exports = (pDatum, pFable, fCallback) =>
 				//	{"Type":"Request", "Address":"http://www.google.com/", "StageLocation":"google_index.html", "ExpectedSize":16076}
 				// The downloader goes through each entry, and adds a "Downloaded" and "Bytes" object.  When the file is complete, the
 				// "Downloaded" property is set from false to true.  Bytes has the current bytes.  Useful for progress bars.
+				// How many assets download at once (fable settings.Tidings.AssetDownload.Concurrency, default 1).
+				const tmpAssetDownloadSettings = (pState.Fable.settings.Tidings && pState.Fable.settings.Tidings.AssetDownload) || {};
+				const tmpConcurrency = (Number.isInteger(tmpAssetDownloadSettings.Concurrency) && (tmpAssetDownloadSettings.Concurrency > 0)) ? tmpAssetDownloadSettings.Concurrency : ASSET_DOWNLOAD_CONCURRENCY_DEFAULT;
+				let tmpAssetList = pState.Manifest.AssetCollectionList;
+				if (tmpConcurrency > 1)
+				{
+					// Two parallel downloads to the same stage file would interleave their writes; keep the last
+					// entry per file, which is what a serial run leaves on disk anyway.
+					tmpAssetList = dedupeAssetsByStageFile(tmpAssetList);
+					if (tmpAssetList.length < pState.Manifest.AssetCollectionList.length)
+					{
+						pState.Behaviors.stateLog(pState, `...collapsed ${pState.Manifest.AssetCollectionList.length - tmpAssetList.length} duplicate asset entries`);
+					}
+				}
+				pState.Behaviors.stateLog(pState, `...downloading ${tmpAssetList.length} assets, ${tmpConcurrency} at a time`);
 				const tmpQueue = pState.Fable.Tidings.libraries.Async.queue(
 					(pTaskData, fAssetCollectionCallback) =>
 					{
 						pState.Behaviors.downloadAsset(pTaskData, pState, fAssetCollectionCallback);
 					},
-					1
+					tmpConcurrency
 				);
 				// Move on when the queue is empty.
 				tmpQueue.drain(() =>
@@ -305,7 +338,7 @@ module.exports = (pDatum, pFable, fCallback) =>
 					pState.Behaviors.stateLog(pState, '...Asset downloads complete.');
 				});
 				// add some items to the queue (batch-wise)
-				tmpQueue.push(pState.Manifest.AssetCollectionList, () => { });
+				tmpQueue.push(tmpAssetList, () => { });
 				//fStageComplete(null, pState);
 			},
 			(pState, fStageComplete) => { pState.Behaviors.setProgressPercentage(pState, 60, falseToNull(fStageComplete)); },

@@ -191,10 +191,23 @@ All routes are prefixed with the `TidingsReportRoot` setting (default: `/1.0/Rep
 | Method | Route | Description |
 |--------|-------|-------------|
 | POST | `/1.0/Report` | Async render -- returns GUID immediately |
-| POST | `/1.0/ReportSync` | Sync render -- waits for completion, returns the rendered file |
+| POST | `/1.0/ReportSync` | Sync render -- waits for completion, returns `{ GUIDReportDescription }` (see below) |
 | POST | `/1.0/Report/Run/Wait` | Sync render with full report wait |
 
 **Request body** for all render endpoints: your datum object as JSON.
+
+**`ReportSync` response.** Always `200` with `GUIDReportDescription`. When the render failed or produced
+nothing, it also carries a readable `Error` string and an `ErrorCode`, and the caller decides what to do:
+
+| `ErrorCode` | Meaning |
+|-------------|---------|
+| `DefinitionNotFound` | The report type has no `report_definition.json` |
+| `RenderFailed` | The render pipeline failed for another reason |
+| `NoOutput` | The render finished but staged no default file, e.g. a renderer the definition does not have |
+
+```json
+{ "GUIDReportDescription": "fca0757f-…", "ErrorCode": "DefinitionNotFound", "Error": "No report definition for type [nosuchtype]" }
+```
 
 ```bash
 curl -X POST http://localhost:8080/1.0/Report \
