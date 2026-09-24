@@ -88,7 +88,8 @@ module.exports = (pTaskData, pState, fCallback) =>
 function makeRequestWithRetry(pState, pOptions, fCallback)
 {
 	const tmpCallback = libUnderscore.once(fCallback);
-	const maxRetries = pOptions.maxRetries || 3;
+	// 3 attempts at most: a rasterizer that times out every time otherwise costs 4 full PrintTimeouts before anyone sees it fail
+	const maxRetries = pOptions.maxRetries || 2;
 	pOptions._retryCount = pOptions._retryCount || 0;
 	libRequest(pOptions)
 		.on('error', (error) =>
