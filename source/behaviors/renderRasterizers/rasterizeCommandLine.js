@@ -48,8 +48,15 @@ module.exports = (pTaskData, pState, fCallback) =>
 				pState.Behaviors.stateLog(pState, 'Error executing command line program: ' + JSON.stringify(pTaskData) + ' ' + pError, pError);
 			}
 
-			pState.Behaviors.stateLog(pState, 'STDOUT: ' + pStdout, true);
-			pState.Behaviors.stateLog(pState, 'STDERR: ' + pStderr, true);
+			if (pStdout)
+			{
+				pState.Behaviors.stateLog(pState, 'STDOUT: ' + pStdout, false, pError ? 'error' : 'info');
+			}
+
+			if (pStderr)
+			{
+				pState.Behaviors.stateLog(pState, 'STDERR: ' + pStderr, false, pError ? 'error' : 'warn');
+			}
 
 			return fCallback(null, pState);
 		});

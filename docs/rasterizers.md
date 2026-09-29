@@ -162,6 +162,10 @@ Generic wrapper for any command-line tool. Execute arbitrary system commands as 
 }
 ```
 
+The command's `stdout` is logged at `info` and its `stderr` at `warn`. When the command exits
+non-zero both are logged at `error` alongside the failure itself, so a wrapped tool that reports
+progress on `stdout` does not read as a failure.
+
 ### Via API
 
 Call an external HTTP API to perform rasterization. Includes retry logic for resilience.
