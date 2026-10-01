@@ -123,9 +123,67 @@ suite
 
 		suite
 		(
-			'Failure answers',
+			'Failure answers by default',
 			() =>
 			{
+				test
+				(
+					'a report type with no definition answers the raw error, with no ErrorCode',
+					(fDone) =>
+					{
+						renderSync({ Name: 'Missing Type', TidingsData: { Type: 'nosuchtype', Renderer: 'html' } },
+							(pError, pResponse, pBody) =>
+							{
+								Expect(pError).to.equal(null);
+								Expect(pResponse.statusCode).to.equal(200);
+								Expect(pBody.GUIDReportDescription).to.be.a('string');
+								Expect(pBody).to.not.have.property('ErrorCode');
+								Expect(pBody.Error).to.be.an('object');
+								Expect(pBody.Error.code).to.equal('ENOENT');
+								fDone();
+							});
+					}
+				);
+				test
+				(
+					'a renderer the definition lacks answers the GUID alone',
+					(fDone) =>
+					{
+						renderSync({ Name: 'Missing Renderer', TidingsData: { Type: 'default', Renderer: 'pdf' } },
+							(pError, pResponse, pBody) =>
+							{
+								Expect(pError).to.equal(null);
+								Expect(pResponse.statusCode).to.equal(200);
+								Expect(pBody).to.deep.equal({ GUIDReportDescription: pBody.GUIDReportDescription });
+								Expect(pBody.GUIDReportDescription).to.be.a('string');
+								fDone();
+							});
+					}
+				);
+			}
+		);
+
+		suite
+		(
+			'Failure answers with ReportSync.ErrorCodes',
+			() =>
+			{
+				setup
+				(
+					() =>
+					{
+						_Fable3.settings.Tidings.ReportSync = { ErrorCodes: true };
+					}
+				);
+
+				teardown
+				(
+					() =>
+					{
+						delete _Fable3.settings.Tidings.ReportSync;
+					}
+				);
+
 				test
 				(
 					'a report type with no definition answers DefinitionNotFound, without a server path',
@@ -222,7 +280,7 @@ suite
 							(pError, pResponse, pBody) =>
 							{
 								Expect(pError).to.equal(null);
-								Expect(pBody).to.not.have.property('ErrorCode');
+								Expect(pBody).to.not.have.property('Error');
 								Expect(_MaxAssetGetsInFlight).to.equal(1);
 								expectAllAssetsStaged(pBody.GUIDReportDescription);
 								fDone();
@@ -240,7 +298,7 @@ suite
 							(pError, pResponse, pBody) =>
 							{
 								Expect(pError).to.equal(null);
-								Expect(pBody).to.not.have.property('ErrorCode');
+								Expect(pBody).to.not.have.property('Error');
 								Expect(_MaxAssetGetsInFlight).to.be.above(1);
 								Expect(_MaxAssetGetsInFlight).to.be.at.most(4);
 								expectAllAssetsStaged(pBody.GUIDReportDescription);

@@ -196,8 +196,11 @@ All routes are prefixed with the `TidingsReportRoot` setting (default: `/1.0/Rep
 
 **Request body** for all render endpoints: your datum object as JSON.
 
-**`ReportSync` response.** Always `200` with `GUIDReportDescription`. When the render failed or produced
-nothing, it also carries a readable `Error` string and an `ErrorCode`, and the caller decides what to do:
+**`ReportSync` response.** Always `200` with `GUIDReportDescription`. By default a failed render also carries
+the raw error object as `Error`, and a render that produced nothing answers the GUID alone.
+
+With `Tidings.ReportSync.ErrorCodes` set to `true`, a render that failed or produced nothing carries a readable
+`Error` string and an `ErrorCode` instead, and the caller decides what to do:
 
 | `ErrorCode` | Meaning |
 |-------------|---------|

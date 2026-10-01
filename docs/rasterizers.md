@@ -183,6 +183,10 @@ Call an external HTTP API to perform rasterization. Includes retry logic for res
 
 The API rasterizer uses the `TidingsServerAddress` setting to resolve relative URLs.
 
+A request that answers 429 or 5xx is retried up to `Tidings.ViaAPI.MaxRetries` times (default `3`), waiting for
+the response's `Retry-After` or a short backoff between tries. Set `maxRetries` in the task's `Request` or in
+`Scratch.ViaAPIRequest` to override it for one report.
+
 ## Custom Rasterization in report.js
 
 Beyond the declarative configuration, you can run custom rasterization logic in the `rasterize()` hook:

@@ -105,6 +105,8 @@ const libFable = require('fable').new(
 | `Tidings.GlobalAssetFolder` | string | `../../global/` | Shared assets available to all reports |
 | `Tidings.TidingsServerAddress` | string | `http://localhost:{port}` | Base URL for API-based rasterizers |
 | `Tidings.AssetDownload.Concurrency` | integer | `1` | How many assets download at once. Above 1, entries that write the same file are collapsed to the last one |
+| `Tidings.ReportSync.ErrorCodes` | boolean | `false` | `ReportSync` answers a failed or empty render with a readable `Error` and an `ErrorCode` (see the [API Reference](api.md)) |
+| `Tidings.ViaAPI.MaxRetries` | integer | `3` | How many times the Via API rasterizer retries a request that answers 429 or 5xx. A request's own `maxRetries` wins |
 | `TidingsReportRoot` | string | `/1.0/Report` | REST API route prefix |
 | `TidingsDebug` | boolean | `false` | Break on template errors with `debugger` |
 

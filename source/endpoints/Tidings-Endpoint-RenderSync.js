@@ -8,8 +8,9 @@
 */
 
 /**
-* Codes a failed ReportSync answers with, alongside a readable Error string. The response stays 200 with the
-* GUID so existing callers keep working; callers decide what a failure means for their user.
+* Codes a failed ReportSync answers with, alongside a readable Error string, when fable
+* settings.Tidings.ReportSync.ErrorCodes is true. The response stays 200 with the GUID so existing callers keep
+* working; callers decide what a failure means for their user.
 */
 const RENDER_ERROR_CODES = (
 {
@@ -107,8 +108,9 @@ const checkForRenderOutput = (pTidings, pReportGUID, fCallback) =>
 };
 
 /**
-* Render a report and answer when it is done: { GUIDReportDescription } on success, plus { ErrorCode, Error }
-* when the render failed or produced nothing.
+* Render a report and answer when it is done: { GUIDReportDescription } on success. A failed render adds the
+* raw error as Error; with settings.Tidings.ReportSync.ErrorCodes, it adds { ErrorCode, Error } instead, and
+* so does a render that produced nothing.
 */
 module.exports = (pRequest, pResponse, fNext) =>
 {
@@ -120,6 +122,8 @@ module.exports = (pRequest, pResponse, fNext) =>
 		return pRequest.Tidings.commonservices.sendCodedError('Error Rendering Report: invalid Datum', {}, pRequest, pResponse, fNext);
 	}
 
+	const tmpReportSyncSettings = (pRequest.Tidings.fable.settings.Tidings && pRequest.Tidings.fable.settings.Tidings.ReportSync) || {};
+	const tmpAnswerErrorCodes = (tmpReportSyncSettings.ErrorCodes === true);
 	const tmpReportType = (pRequest.Datum.TidingsData && pRequest.Datum.TidingsData.Type) || 'default';
 
 	pRequest.Tidings.commonservices.log.info('Starting to render a report (sync)');
@@ -127,6 +131,17 @@ module.exports = (pRequest, pResponse, fNext) =>
 		(pError) =>
 		{
 			const tmpReportRenderReponse = { GUIDReportDescription: tmpReportGUID };
+			if (!tmpAnswerErrorCodes)
+			{
+				if (pError)
+				{
+					pRequest.Tidings.commonservices.fable.log.error('Error Rendering Report: ' + pError, {}, pRequest, pResponse, fNext);
+					tmpReportRenderReponse.Error = pError;
+				}
+				pResponse.send(tmpReportRenderReponse);
+				return fNext();
+			}
+
 			if (pError)
 			{
 				Object.assign(tmpReportRenderReponse, classifyRenderError(pError, tmpReportType));

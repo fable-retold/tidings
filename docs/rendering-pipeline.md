@@ -38,7 +38,7 @@ The input data is written to `Datum.json` in the report root folder. This gives 
 
 ### 5. Load Report Definition
 
-The `report_definition.json` file is loaded from the report type folder. If no definition file is found, the render stops with an error, and `ReportSync` answers `ErrorCode: "DefinitionNotFound"`. The definition specifies templates, assets to collect, and rasterization steps.
+The `report_definition.json` file is loaded from the report type folder. If no definition file is found, the render stops with an error, which `ReportSync` answers as `ErrorCode: "DefinitionNotFound"` when `Tidings.ReportSync.ErrorCodes` is on. The definition specifies templates, assets to collect, and rasterization steps.
 
 ```json
 {

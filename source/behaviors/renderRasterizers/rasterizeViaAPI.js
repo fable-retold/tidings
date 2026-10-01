@@ -11,6 +11,21 @@ const libFS = require('fs');
 const libRequest = require('request');
 const libUnderscore = require('underscore');
 
+// Default for fable settings.Tidings.ViaAPI.MaxRetries: a request is tried up to 4 times.
+const VIAAPI_MAX_RETRIES_DEFAULT = 3;
+
+/**
+* How many times a failed rasterizer request is retried when the request does not set maxRetries itself.
+*
+* @param {Object} pState - The render state.
+* @return {number}
+*/
+const getDefaultMaxRetries = (pState) =>
+{
+	const tmpViaAPISettings = (pState.Fable.settings.Tidings && pState.Fable.settings.Tidings.ViaAPI) || {};
+	return (Number.isInteger(tmpViaAPISettings.MaxRetries) && (tmpViaAPISettings.MaxRetries >= 0)) ? tmpViaAPISettings.MaxRetries : VIAAPI_MAX_RETRIES_DEFAULT;
+};
+
 module.exports = (pTaskData, pState, fCallback) =>
 {
 	const tmpCallback = libUnderscore.once(fCallback);
@@ -88,8 +103,7 @@ module.exports = (pTaskData, pState, fCallback) =>
 function makeRequestWithRetry(pState, pOptions, fCallback)
 {
 	const tmpCallback = libUnderscore.once(fCallback);
-	// 3 attempts at most: a rasterizer that times out every time otherwise costs 4 full PrintTimeouts before anyone sees it fail
-	const maxRetries = pOptions.maxRetries || 2;
+	const maxRetries = pOptions.maxRetries || getDefaultMaxRetries(pState);
 	pOptions._retryCount = pOptions._retryCount || 0;
 	libRequest(pOptions)
 		.on('error', (error) =>
