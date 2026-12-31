@@ -88,7 +88,7 @@ module.exports = (pTaskData, pState, fCallback) =>
 function makeRequestWithRetry(pState, pOptions, fCallback)
 {
 	const tmpCallback = libUnderscore.once(fCallback);
-	const maxRetries = pOptions.maxRetries || 3;
+	const maxRetries = Number.isInteger(pOptions.maxRetries) ? pOptions.maxRetries : 3;
 	pOptions._retryCount = pOptions._retryCount || 0;
 	libRequest(pOptions)
 		.on('error', (error) =>
@@ -98,7 +98,8 @@ function makeRequestWithRetry(pState, pOptions, fCallback)
 		.on('response', (response) =>
 		{
 			//NOTE: this HTTP library doesn't send an error event for 4xx and 5xx status codes
-			if (response.statusCode === 429 || response.statusCode >= 500)
+			// A 504 already used up its full time allowance; the same request again would most likely do the same
+			if (response.statusCode === 429 || (response.statusCode >= 500 && response.statusCode !== 504))
 			{
 				const rateLimited = response.statusCode === 429;
 				pOptions._retryCount++;
